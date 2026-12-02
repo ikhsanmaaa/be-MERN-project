@@ -102,25 +102,31 @@ export default {
   },
 
   async findOne(req: IReqUser, res: Response) {
-    const { id } = req.params;
-    const result = await EventModel.findById(id).lean();
+    try {
+      const { id } = req.params;
 
-    if (!result) {
-      return response.notFound(res, "event not found!");
+      // id dari URL bisa apa saja; tanpa guard ini Mongoose melempar CastError
+      // yang lolos dari Express 4 dan mematikan seluruh proses.
+      if (!isValidObjectId(id)) {
+        return response.notFound(res, "event not found!");
+      }
+
+      const result = await EventModel.findById(id).lean();
+
+      if (!result) {
+        return response.notFound(res, "event not found!");
+      }
+
+      response.success(res, serializeEvent(result), "success find one event");
+    } catch (error) {
+      response.error(res, error, "failed find one event");
     }
-
-    response.success(res, serializeEvent(result), "success find one event");
   },
 
   async findOneBySlug(req: IReqUser, res: Response) {
     try {
       const { slug } = req.params;
       const result = await EventModel.findOne({ slug });
-      response.success(
-        res,
-        serializeEvent(result),
-        "success find event by slug",
-      );
       response.success(
         res,
         serializeEvent(result),

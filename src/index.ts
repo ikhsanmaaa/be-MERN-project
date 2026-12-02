@@ -6,13 +6,30 @@ import docs from "./docs/route";
 import cors from "cors";
 import errorMiddleware from "./middlewares/error.middleware";
 
+// Express 4 tidak menangkap error dari handler async. Tanpa ini, satu handler
+// yang melempar setelah response terkirim mematikan seluruh API (semua klien 502).
+// Proses tetap hidup; request yang bermasalah tidak dapat balasan dan tercatat di log.
+process.on("unhandledRejection", (reason) => {
+  console.error("[unhandledRejection]", reason);
+});
+
 async function init() {
   try {
     const result = await db();
     const app = express();
     const PORT = 3000;
 
-    app.use(cors());
+    app.disable("x-powered-by");
+
+    // Frontend dan API satu origin (ticket.ikhsanma.my.id), jadi CORS tidak dibutuhkan.
+    // Daftar putih eksplisit, bukan cors() default `*`, supaya tidak jadi lubang
+    // pada hari autentikasi dipindah ke cookie.
+    app.use(
+      cors({
+        origin: ["https://ticket.ikhsanma.my.id"],
+        methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+      }),
+    );
     app.use(bodyParser.json());
     app.use("/api", router);
 
