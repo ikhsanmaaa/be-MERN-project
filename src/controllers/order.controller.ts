@@ -10,6 +10,7 @@ import OrderModel, {
 } from "../models/order.model";
 import TicketModel from "../models/ticket.model";
 import { FilterQuery } from "mongoose";
+import { ROLES } from "../utils/constant";
 import { getId } from "../utils/id";
 import snap from "../utils/midtrans";
 
@@ -247,10 +248,12 @@ export default {
   async cancelled(req: IReqUser, res: Response) {
     try {
       const { orderId } = req.params;
+      const filter =
+        req.user?.role === ROLES.MEMBER
+          ? { orderId, createdBy: req.user?.id }
+          : { orderId };
 
-      const order = await OrderModel.findOne({
-        orderId,
-      });
+      const order = await OrderModel.findOne(filter);
 
       if (!order) return response.notFound(res, "order not found");
 
@@ -267,7 +270,7 @@ export default {
       }
 
       const result = await OrderModel.findOneAndUpdate(
-        { orderId },
+        filter,
         {
           status: OrderStatus.CANCELLED,
         },

@@ -274,7 +274,7 @@ router.put(
 );
 router.put(
   "/orders/:orderId/cancelled",
-  [authMiddleware, aclMiddleware([ROLES.ADMIN])],
+  [authMiddleware, aclMiddleware([ROLES.ADMIN, ROLES.MEMBER])],
   orderController.cancelled,
   /*
   #swagger.tags = ['Order']
@@ -579,8 +579,8 @@ router.delete(
   }
 }
 */
-
-  router.post("/midtrans/webhook", midtransController.midtransWebhook),
 );
+
+router.post("/midtrans/webhook", midtransController.midtransWebhook);
 
 export default router;

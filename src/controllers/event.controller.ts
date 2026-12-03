@@ -116,46 +116,56 @@ export default {
       if (!result) {
         return response.notFound(res, "event not found!");
       }
+      if (!result) {
+        return response.notFound(res, "event not found!");
+      }
 
       response.success(res, serializeEvent(result), "success find one event");
     } catch (error) {
       response.error(res, error, "failed find one event");
     }
-  },
+    response.success(res, serializeEvent(result), "success find one event");
+  } catch(error) {
+    response.error(res, error, "failed find one event");
+  }
+},
 
   async findOneBySlug(req: IReqUser, res: Response) {
-    try {
-      const { slug } = req.params;
-      const result = await EventModel.findOne({ slug });
-      response.success(
-        res,
-        serializeEvent(result),
-        "success find event by slug",
-      );
-    } catch (error) {
-      response.error(res, error, "failed find event by slug");
+  try {
+    const { slug } = req.params;
+    const result = await EventModel.findOne({ slug });
+    if (!result) {
+      return response.notFound(res, "event not found!");
     }
-  },
+    response.success(
+      res,
+      serializeEvent(result),
+      "success find event by slug",
+    );
+  } catch (error) {
+    response.error(res, error, "failed find event by slug");
+  }
+},
 
   async remove(req: IReqUser, res: Response) {
-    try {
-      const { id } = req.params;
+  try {
+    const { id } = req.params;
 
-      if (!isValidObjectId(id)) {
-        return response.notFound(res, "failed remove event");
-      }
-
-      const result = await EventModel.findByIdAndDelete(id, {
-        new: true,
-      });
-
-      if (!result) return response.notFound(res, "event not found");
-
-      await uploader.remove(result?.banner);
-
-      response.success(res, null, "success delete event");
-    } catch (error) {
-      response.error(res, error, "failed delete event");
+    if (!isValidObjectId(id)) {
+      return response.notFound(res, "failed remove event");
     }
-  },
+
+    const result = await EventModel.findByIdAndDelete(id, {
+      new: true,
+    });
+
+    if (!result) return response.notFound(res, "event not found");
+
+    await uploader.remove(result?.banner);
+
+    response.success(res, null, "success delete event");
+  } catch (error) {
+    response.error(res, error, "failed delete event");
+  }
+},
 };
