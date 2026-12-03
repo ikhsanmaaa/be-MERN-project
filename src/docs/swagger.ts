@@ -8,12 +8,12 @@ const doc = {
   },
   servers: [
     {
-      url: "http://localhost:3000/api",
-      description: "Local Server",
+      url: "https://ticket.ikhsanma.my.id/be",
+      description: "Deploy Server",
     },
     {
-      url: "https://mern-project-gamma-jet.vercel.app/api",
-      description: "Deploy Server",
+      url: "http://localhost:3000/api",
+      description: "Local Server",
     },
   ],
   components: {
