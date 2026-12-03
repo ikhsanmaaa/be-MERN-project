@@ -124,11 +124,7 @@ export default {
     } catch (error) {
       response.error(res, error, "failed find one event");
     }
-    response.success(res, serializeEvent(result), "success find one event");
-  } catch(error) {
-    response.error(res, error, "failed find one event");
-  }
-},
+  },
 
   async findOneBySlug(req: IReqUser, res: Response) {
   try {
